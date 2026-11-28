@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PokéExplorer - Mi Equipo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">PokéExplorer</div>
+    <nav aria-label="Menú principal">
+      <a href="index.html" id="nav-pokedex">Pokédex</a>
+      <a href="favoritos.html" id="nav-equipo" class="active">Mi Equipo</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card">
+      <h1>Mi Equipo Pokémon</h1>
+      <p class="subtitle">Pokémon seleccionados desde la Pokédex y registro de entrenador.</p>
+      <ul id="lista-equipo" class="team-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Registrar Entrenador para Torneo</h2>
+      <form id="entrenador-form" class="form-column">
+        <label for="entrenador-nombre">Nombre del entrenador</label>
+        <input type="text" id="entrenador-nombre" name="entrenador" required />
+
+        <label for="region">Región inicial</label>
+        <select id="region" name="region">
+          <option value="Kanto">Kanto</option>
+          <option value="Johto">Johto</option>
+          <option value="Hoenn">Hoenn</option>
+          <option value="Sinnoh">Sinnoh</option>
+        </select>
+
+        <button type="submit" id="btn-guardar-entrenador">Guardar registro</button>
+      </form>
+      <p id="registro-estado" class="status-msg" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script>
+    const lista = document.getElementById('lista-equipo');
+    const equipo = JSON.parse(localStorage.getItem('poke_equipo') || '[]');
+
+    if (equipo.length === 0) {
+      lista.innerHTML = '<li id="equipo-vacio">Aún no has agregado Pokémon a tu equipo.</li>';
+    } else {
+      lista.innerHTML = equipo.map((p) => `<li>${p}</li>`).join('');
+    }
+
+    const formEntrenador = document.getElementById('entrenador-form');
+    const estado = document.getElementById('registro-estado');
+
+    formEntrenador.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById('entrenador-nombre').value.trim();
+      const region = document.getElementById('region').value;
+      estado.textContent = `Entrenador ${nombre} registrado en la región ${region}.`;
+    });
+  </script>
+</body>
+</html>

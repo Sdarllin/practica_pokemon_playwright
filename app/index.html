@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PokéExplorer - Pokédex</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">PokéExplorer</div>
+    <nav aria-label="Menú principal">
+      <a href="index.html" id="nav-pokedex" class="active">Pokédex</a>
+      <a href="favoritos.html" id="nav-equipo">Mi Equipo (<span id="contador-equipo">0</span>)</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card">
+      <h1>Buscador Pokédex</h1>
+      <p class="subtitle">Consulta estadísticas en tiempo real usando PokéAPI y arma tu equipo.</p>
+
+      <form id="search-form">
+        <input
+          type="text"
+          id="pokemon-input"
+          name="pokemon"
+          placeholder="Ej. pikachu, charizard, bulbasaur"
+          aria-label="Nombre o ID del Pokémon"
+          required
+        />
+        <button type="submit" id="btn-buscar">Buscar Pokémon</button>
+      </form>
+
+      <p id="mensaje-feedback" role="status" aria-live="polite"></p>
+      <div id="resultado-container"></div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('search-form');
+    const input = document.getElementById('pokemon-input');
+    const feedback = document.getElementById('mensaje-feedback');
+    const container = document.getElementById('resultado-container');
+    const contador = document.getElementById('contador-equipo');
+
+    function actualizarContador() {
+      const equipo = JSON.parse(localStorage.getItem('poke_equipo') || '[]');
+      contador.textContent = equipo.length;
+    }
+
+    function agregarAlEquipo(nombre) {
+      const equipo = JSON.parse(localStorage.getItem('poke_equipo') || '[]');
+      if (!equipo.includes(nombre)) {
+        equipo.push(nombre);
+        localStorage.setItem('poke_equipo', JSON.stringify(equipo));
+        actualizarContador();
+        feedback.className = 'status-msg';
+        feedback.textContent = `${nombre.toUpperCase()} fue agregado a tu equipo.`;
+      } else {
+        feedback.className = 'error-msg';
+        feedback.textContent = `${nombre.toUpperCase()} ya está en tu equipo.`;
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const query = input.value.trim().toLowerCase();
+      if (!query) return;
+
+      feedback.className = 'status-msg';
+      feedback.textContent = 'Consultando PokéAPI...';
+      container.innerHTML = '';
+
+      try {
+        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(query)}`);
+        if (!res.ok) {
+          throw new Error('Pokémon no encontrado');
+        }
+        const data = await res.json();
+        feedback.textContent = '';
+
+        const tiposHtml = data.types
+          .map((t) => `<span class="badge">${t.type.name}</span>`)
+          .join('');
+
+        container.innerHTML = `
+          <article class="pokemon-result" id="pokemon-card">
+            <img src="${data.sprites.front_default || ''}" alt="${data.name}" />
+            <div>
+              <h2 id="pokemon-nombre" style="text-transform: capitalize;">#${data.id} ${data.name}</h2>
+              <p><strong>Tipos:</strong> ${tiposHtml}</p>
+              <p><strong>Altura:</strong> ${data.height / 10} m | <strong>Peso:</strong> ${data.weight / 10} kg</p>
+              <button type="button" class="btn-secondary" id="btn-agregar-equipo">Agregar al equipo</button>
+            </div>
+          </article>
+        `;
+
+        document.getElementById('btn-agregar-equipo').addEventListener('click', () => {
+          agregarAlEquipo(data.name);
+        });
+      } catch (err) {
+        feedback.className = 'error-msg';
+        feedback.textContent = 'No se encontró el Pokémon solicitado.';
+      }
+    });
+
+    actualizarContador();
+  </script>
+</body>
+</html>

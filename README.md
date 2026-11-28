@@ -1,11 +1,11 @@
-# Práctica 5.1 — Pruebas Automatizadas de UI y API con Playwright (PokéExplorer)
+# Pruebas Automatizadas de UI y API con Playwright (PokéExplorer)
 
 Proyecto de pruebas automatizadas End-to-End (UI) y de integración de servicios (API) desarrollado con **Playwright** sobre la aplicación web **PokéExplorer**, conectada a **PokéAPI** (`https://pokeapi.co/api/v2/`).
 
 ## Estructura del Proyecto
 
 ```text
-practica-5-1-pokemon-playwright/
+pokemon-playwright/
 ├── app/
 │   ├── index.html        # Buscador de Pokémon y consumo en vivo de PokéAPI
 │   ├── favoritos.html    # Gestión de equipo favorito y validación de formulario

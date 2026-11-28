@@ -32,9 +32,9 @@ npm install
 npx playwright install chromium
 ```
 
-## Ejecución de las Pruebas
+## Ejecución
 
-Ejecutar toda la suite (UI + API) y guardar capturas en `evidencia/`:
+Ejecutar toda la suite (UI + API):
 
 ```bash
 npm test
